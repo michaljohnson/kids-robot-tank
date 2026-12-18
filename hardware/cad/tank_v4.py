@@ -217,9 +217,9 @@ def front_face():
     p = p - box(y0 - 0.5, z0 - 0.5, -1, y1 + 0.5, z1 + 2.6, T + 1)                       # camera + hood
     p = p - box(SENS_YC - 6.5, 5.5, -1, SENS_YC + 6.5, 18.5, T + 1)                      # sensor
     for (y, z) in HEAD_LIGHTS:
-        p = p - cyl_z(3.75, -1, T + 1, y, z, 48)
-        rim = cyl_z(5.6, T - 0.01, T + 1.6, y, z, 64) - cyl_z(3.75, 0, T + 3, y, z, 48)
-        visor = (cyl_z(6.0, T - 0.01, T + 2.8, y, z, 64) - cyl_z(3.75, 0, T + 4, y, z, 48)) - box(y - 8, z - 8, 0, y + 8, z + 0.5, T + 5)
+        p = p - cyl_z(4.25, -1, T + 1, y, z, 48)
+        rim = cyl_z(5.6, T - 0.01, T + 1.6, y, z, 64) - cyl_z(4.25, 0, T + 3, y, z, 48)
+        visor = (cyl_z(6.0, T - 0.01, T + 2.8, y, z, 64) - cyl_z(4.25, 0, T + 4, y, z, 48)) - box(y - 8, z - 8, 0, y + 8, z + 0.5, T + 5)
         p = p + rim + visor
     for k in range(5):                                                                   # grille bars, right of the camera
         yy = 17.0 + k * 3.0
