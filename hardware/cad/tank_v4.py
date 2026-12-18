@@ -185,7 +185,8 @@ def deck():
              (82.0, -3.0, 94.0, 4.0),     # right (front) motor cable + edge sensor
              (28.0, -3.5, 38.0, 4.0),     # battery wires up to the switch
              (66.0, 0.0, 77.0, 21.0)]     # edge sensor (TCRT5000) header + plug, wires up to the FireBeetle
-    slots += [(-9.0, 3.0, 9.0, 22.0),      # v5: left motor encoder board + cable
+    slots += [(TCRT_BX[0] - 0.5, TCRT_BY[0] + 1.0, TCRT_BX[1] + 0.5, TCRT_BY[1]),   # v5: tall blue trimmer of the edge sensor pokes through
+              (-9.0, 3.0, 9.0, 22.0),      # v5: left motor encoder board + cable
               (81.0, -19.5, 98.5, -9.0)]   # v5: right motor encoder board + cable (under the FireBeetle)
     for (a, b, c, e) in slots:
         d = d - box(a, b, -1, c, e, DECK_T + 1)
