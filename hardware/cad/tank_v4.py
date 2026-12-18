@@ -1,4 +1,4 @@
-"""Kids Robot Tank v4 - flat hull for FireBeetle 2 ESP32-S3-U CAM, 2x N20 encoder motors, 1850 mAh LiPo.
+"""Kids Robot Tank v5 - flat hull for FireBeetle 2 ESP32-S3-U CAM, 2x N20 encoder motors, 1850 mAh LiPo.
 Units mm. x = forward (rear drive axle at x=0, front axle at x=C), y = left(-)/right(+), z = up (chassis bottom = 0).
 Motors are staggered: LEFT motor drives the REAR-left sprocket, RIGHT motor drives the FRONT-right sprocket.
 The other wheel on each side is an idler on an M3 screw.
@@ -32,12 +32,12 @@ DECK_Z   = 14.0                     # electronics deck bottom (top = 16)
 DECK_T   = 2.0
 # FireBeetle 2 (60 x 25.4): lies lengthwise, USB-C end against the FRONT wall (charging hole there)
 FB_X0, FB_X1 = XI1 - 61.0, XI1 - 1.0          # 41 .. 101
-FB_Y0, FB_Y1 = -29.6, -29.6 + 25.4            # -29.6 .. -4.2
+FB_Y0, FB_Y1 = -29.6, -29.6 + 25.2            # -29.6 .. -4.4 (board measured 25 mm)
 FB_YC    = (FB_Y0 + FB_Y1) / 2
-FB_STAND = 3.0                                # PCB bottom = deck top + 3 = 19
+FB_STAND = 6.0                                # v5: PCB bottom = deck top + 6 = 22 (encoder boards fit underneath)
 USB_Z    = DECK_Z + DECK_T + FB_STAND + 1.6 + 1.6   # ~22.2
 # Gravity VL53L0X board stands behind the front wall (slides in from the top), right of the FireBeetle
-SENS_W   = 20.6                     # slot width: board 20 mm side horizontal (+0.6 play), 22 mm tall, plug on top
+SENS_W   = 20.1                     # slot width for the 20 mm board (v5: user tested 20.6 -> 0.5 mm tighter)
 SENS_YC  = 9.4
 SENS_Y0, SENS_Y1 = SENS_YC - SENS_W / 2, SENS_YC + SENS_W / 2   # -1.9 .. 20.7
 # battery 50 x 33 x 10
@@ -49,12 +49,18 @@ POSTS = [(13.0, -1), (33.0, -1), (13.0, 1), (75.0, 1)]
 POST_R = 3.0
 SKIRT_HOOKS_X = (0.0, 45.0, 90.0)       # side skirts hang on the wall top here, the lid clamps them
 HOOK_W, HOOK_T = 10.0, 1.0
-BLADE_SCREW_X, BLADE_SCREW_Y = 68.1, 12.0
-# TCRT5000 module 30 x 10: lies face-down along y, sensor end at y=-14.5, the black sensor drops into the floor window
-TCRT_BX = (71.25, 81.25)            # board x range
-TCRT_WIN = (70.85, -15.0, 81.65, -7.0)
+BLADE_SCREW_X, BLADE_SCREW_Y = 60.0, 23.0     # v5: moved out of the edge-sensor strip
+# TCRT5000 module, measured 31 x 14 mm, 10 mm tall incl. the sensor block (v5).
+# Lies face-down along y in the strip between battery bay and front motor; sensor end at the left wall,
+# header pins (+ a Dupont plug, ~20 mm) point to +y.
+TCRT_BX = (66.5, 80.5)              # board x range (14 mm)
+TCRT_BY = (-31.0, 0.0)              # board y range (31 mm), sensor end at -31
+TCRT_ZB = 7.0                       # board underside (pot up, sensor block down into the floor window - tested on v4)
+TCRT_HOLE = (73.5, -6.5)            # module's mounting hole, ~6.5 mm from the pin end -> M3 screw into a boss
+TCRT_WIN = (67.5, -31.0, 79.5, -21.5)
 HEAD_LIGHTS = [(-26.5, 8.0), (26.5, 8.0)]       # (y, z) on the front wall
-CAM_WIN  = (SENS_YC - 5.2, 25.0, SENS_YC + 5.2, 33.0)  # y0, z0, y1, z1: camera sits right above the distance sensor
+CAM_YC, CAM_ZC = 25.0, 28.0          # v5: camera (10 x 10 mm module) beside the distance-sensor plug, not above it
+CAM_WIN  = (CAM_YC - 4.65, CAM_ZC - 4.65, CAM_YC + 4.65, CAM_ZC + 4.65)  # 9 x 9 x 6 mm module pushes into this 9.3 mm window, rests on a ledge
 HITCH_X  = X0 - 10.0
 
 
@@ -121,24 +127,35 @@ def chassis():
         body = body + wall_post(x, s)
     # ---- front wall ----
     # USB-C charging hole for the FireBeetle
-    body = body - box(XI1 - 1, FB_YC - 6.5, USB_Z - 4.5, X1 + 1, FB_YC + 6.5, USB_Z + 4.4)
+    # v5: USB-C shaped opening (stadium 12 x 7 mm): fits the cable plug, no big square hole
+    body = body - Manifold.batch_hull([cyl_x(3.5, XI1 - 1, X1 + 1, FB_YC - 2.5, USB_Z, 48),
+                                        cyl_x(3.5, XI1 - 1, X1 + 1, FB_YC + 2.5, USB_Z, 48)])
     # camera window + inner frame (camera module ~8.5 mm square, hot-glued into the frame)
     y0, z0, y1, z1 = CAM_WIN
     body = body - box(XI1 - 1, y0, z0, X1 + 1, y1, z1)
     body = body + box(X1, y0 - 2, z1 + 0.5, X1 + 3.0, y1 + 2, z1 + 2.0)       # little rain hood
+    zt = CAM_ZC - 4.65                                                       # ledge under the camera module, 45 deg gusset = no supports
+    body = body + Manifold.batch_hull([box(XI1 - 0.6, CAM_YC - 5.5, zt - 5.5, XI1, CAM_YC + 5.5, zt),
+                                       box(XI1 - 5.0, CAM_YC - 5.5, zt - 0.8, XI1, CAM_YC + 5.5, zt)])
     # distance sensor: two grooved rails behind the wall, board slides in from the top, chip faces forward
     for (ya, yb) in ((SENS_Y0 - 1.4, SENS_Y0 + 0.6), (SENS_Y1 - 0.6, SENS_Y1 + 1.4)):
-        body = body + box(XI1 - 4.0, ya, FLOOR, XI1, yb, 26.0)
-    body = body - box(XI1 - 3.4, SENS_Y0, FLOOR, XI1 - 1.4, SENS_Y1, 27.0)   # groove for a 1.6 mm PCB
-    body = body - box(XI1 - 1.41, SENS_Y0 + 1.0, FLOOR, XI1 + 0.01, SENS_Y1 - 1.0, 27.0)  # room for the chip
+        body = body + box(XI1 - 5.0, ya, FLOOR, XI1, yb, 21.5)
+    body = body - box(XI1 - 3.4, SENS_Y0, FLOOR, XI1 - 1.2, SENS_Y1, 27.0)   # groove 2.2 mm for a 1.6 mm PCB
+    body = body - box(XI1 - 1.21, SENS_Y0 + 1.0, FLOOR, XI1 + 0.01, SENS_Y1 - 1.0, 27.0)  # room for the chip
     body = body - box(XI1 - 1, SENS_YC - 6, 7.0, X1 + 1, SENS_YC + 6, 19.0)  # sensor aperture
     # headlights (NeoPixel boards glued behind)
     for (y, z) in HEAD_LIGHTS:
         body = body - cyl_x(2.6, XI1 - 1, X1 + 1, y, z)
     # ---- floor ----
     body = body - box(TCRT_WIN[0], TCRT_WIN[1], -1, TCRT_WIN[2], TCRT_WIN[3], FLOOR + 1)   # edge sensor window
-    for (ya, yb) in ((-1.0, 2.0), (10.0, 13.0)):                                             # board rests at z=7
-        body = body + box(TCRT_BX[0], ya, FLOOR - 0.01, TCRT_BX[1], yb, 7.0)
+    bx0, bx1 = TCRT_BX; by0, by1 = TCRT_BY
+    for x in (bx0 + 0.6, bx1 - 0.6):                                                          # 4 corner posts the board rests on
+        for y in (by0 + 1.0, by1 - 1.0):
+            body = body + cyl_z(1.1, FLOOR - 0.01, TCRT_ZB, x, y, 16)
+    frame = box(bx0 - 1.6, by0 + 2, FLOOR - 0.01, bx1 + 1.6, by1 - 2, TCRT_ZB + 3.0) - box(bx0 - 0.4, by0 - 1, FLOOR - 1, bx1 + 0.4, by1 + 1, TCRT_ZB + 4)
+    body = body + frame                                                                       # two side guides, open at both ends
+    body = body + (cyl_z(3.0, FLOOR - 0.01, TCRT_ZB, TCRT_HOLE[0], TCRT_HOLE[1], 32)
+                   - cyl_z(1.25, FLOOR + 0.6, TCRT_ZB + 1, TCRT_HOLE[0], TCRT_HOLE[1], 24))     # M3 screw boss
     for y in (-BLADE_SCREW_Y, BLADE_SCREW_Y):                                     # blade / plow mount
         body = body + cyl_z(3.0, FLOOR - 0.01, FLOOR + 5, BLADE_SCREW_X, y)
         body = body - cyl_z(0.85, -1, FLOOR + 4.5, BLADE_SCREW_X, y, 24)
@@ -157,7 +174,7 @@ def deck():
     """Electronics deck: sits on the wall rails / battery bay / idler boss at z=14. Printed flat."""
     d = box(XI0 + 0.5, -YI + 0.5, 0, XI1 - 4.5, YI - 0.5, DECK_T)
     d = d + box(XI1 - 4.6, FB_Y0 - 1.0, 0, XI1 - 0.4, FB_Y1 + 0.2, DECK_T)    # under the FireBeetle front
-    d = d - box(XI1 - 4.6, SENS_Y0 - 1.6, -1, XI1 + 1, YI, DECK_T + 1)          # keep clear of the sensor rails
+    d = d - box(XI1 - 5.6, SENS_Y0 - 1.6, -1, XI1 + 1, YI, DECK_T + 1)          # keep clear of the sensor rails
     for (x, s) in POSTS:                                                          # notches for the lid posts
         y0, y1 = sorted((s * (YI - 2 * POST_R - 0.8), s * (YI + 1)))
         d = d - box(x - POST_R - 0.8, y0, -1, x + POST_R + 0.8, y1, DECK_T + 1)
@@ -167,13 +184,17 @@ def deck():
     slots = [(-6.0, 12.0, 4.0, 22.0),     # left (rear) motor cable
              (82.0, -3.0, 94.0, 4.0),     # right (front) motor cable + edge sensor
              (28.0, -3.5, 38.0, 4.0),     # battery wires up to the switch
-             (71.0, 12.0, 81.0, 21.0)]    # edge sensor (TCRT5000) cable, pins bent upward
+             (66.0, 0.0, 77.0, 21.0)]     # edge sensor (TCRT5000) header + plug, wires up to the FireBeetle
+    slots += [(-9.0, 3.0, 9.0, 22.0),      # v5: left motor encoder board + cable
+              (81.0, -19.5, 98.5, -9.0)]   # v5: right motor encoder board + cable (under the FireBeetle)
     for (a, b, c, e) in slots:
         d = d - box(a, b, -1, c, e, DECK_T + 1)
     # FireBeetle stand-offs at the 4 corners (pilot holes for M2 if the board holes line up, else hot glue)
-    for x in (FB_X0 + 2.6, FB_X1 - 2.6):
-        for y in (FB_Y0 + 2.6, FB_Y1 - 2.6):
-            d = d + (cyl_z(2.3, DECK_T - 0.01, DECK_T + FB_STAND, x, y, 32) - cyl_z(0.85, 0.6, DECK_T + FB_STAND + 1, x, y, 16))
+    # v5: measured board 60 x 25 mm, mounting holes 57 x 22 mm apart -> M2 screws go straight into these
+    fx, fy = (FB_X0 + FB_X1) / 2, (FB_Y0 + FB_Y1) / 2
+    for x in (fx - 28.5, fx + 28.5):
+        for y in (fy - 11.0, fy + 11.0):
+            d = d + (cyl_z(2.0, DECK_T - 0.01, DECK_T + FB_STAND, x, y, 32) - cyl_z(0.85, 0.6, DECK_T + FB_STAND + 1, x, y, 16))
     # side stops so the board can't slide sideways
     for (y0, y1) in ((FB_Y0 - 1.6, FB_Y0 - 0.3), (FB_Y1 + 0.3, FB_Y1 + 1.6)):
         for x in (FB_X0 + 6.0, FB_X1 - 10.0):
@@ -212,17 +233,19 @@ def front_face():
     p = box(-hw + r, zb, 0, hw - r, zt, T) + box(-hw, zb + r, 0, hw, zt - r, T)
     for (cy, cz) in ((-hw + r, zb + r), (hw - r, zb + r), (-hw + r, zt - r), (hw - r, zt - r)):
         p = p + cyl_z(r, 0, T, cy, cz, 32)
-    p = p - box(FB_YC - 7.0, USB_Z - 5.0, -1, FB_YC + 7.0, USB_Z + 4.9, T + 1)           # USB-C
+    p = p - Manifold.batch_hull([cyl_z(4.0, -1, T + 1, FB_YC - 2.5, USB_Z, 48),
+                                  cyl_z(4.0, -1, T + 1, FB_YC + 2.5, USB_Z, 48)])         # USB-C (stadium, 1 mm frame)
     y0, z0, y1, z1 = CAM_WIN
-    p = p - box(y0 - 0.5, z0 - 0.5, -1, y1 + 0.5, z1 + 2.6, T + 1)                       # camera + hood
+    p = p - box(y0 - 0.5, z0 - 0.5, -1, y1 + 0.5, z1 + 0.6, T + 1)                       # camera
+    p = p - box(y0 - 2.6, z1 + 0.2, -1, y1 + 2.6, z1 + 2.4, T + 1)                       # rain hood (v5 fix: hood is 2 mm wider than the window)
     p = p - box(SENS_YC - 6.5, 5.5, -1, SENS_YC + 6.5, 18.5, T + 1)                      # sensor
     for (y, z) in HEAD_LIGHTS:
-        p = p - cyl_z(4.25, -1, T + 1, y, z, 48)
-        rim = cyl_z(5.6, T - 0.01, T + 1.6, y, z, 64) - cyl_z(4.25, 0, T + 3, y, z, 48)
-        visor = (cyl_z(6.0, T - 0.01, T + 2.8, y, z, 64) - cyl_z(4.25, 0, T + 4, y, z, 48)) - box(y - 8, z - 8, 0, y + 8, z + 0.5, T + 5)
+        p = p - cyl_z(3.75, -1, T + 1, y, z, 48)
+        rim = cyl_z(5.6, T - 0.01, T + 1.6, y, z, 64) - cyl_z(3.75, 0, T + 3, y, z, 48)
+        visor = (cyl_z(6.0, T - 0.01, T + 2.8, y, z, 64) - cyl_z(3.75, 0, T + 4, y, z, 48)) - box(y - 8, z - 8, 0, y + 8, z + 0.5, T + 5)
         p = p + rim + visor
-    for k in range(5):                                                                   # grille bars, right of the camera
-        yy = 17.0 + k * 3.0
+    for k in range(5):                                                                   # grille bars between sensor and camera
+        yy = 3.0 + k * 3.0
         p = p + box(yy - 0.6, 20.0, T - 0.01, yy + 0.6, zt - 2.0, T + 0.8)
     return p
 
@@ -289,7 +312,7 @@ def snow_plow_v2(zb=-5.0, T=3.0):
     plow = plow - box(X1, -80, -20, X1 + 40, 80, zb)
     for (y, z) in HEAD_LIGHTS:
         plow = plow - cyl_x(4.0, X1, X1 + 40, y, z, 48)
-    plate = box(BLADE_SCREW_X - 6, -22, zb, X1 + 2, 22, zb + T)
+    plate = box(BLADE_SCREW_X - 6, -26.5, zb, X1 + 2, 26.5, zb + T)
     arms = box(X1 + 1, -22, zb, tip_x - 3, -17, zb + T) + box(X1 + 1, 17, zb, tip_x - 3, 22, zb + T)
     m = plow + plate + arms
     for y in (-BLADE_SCREW_Y, BLADE_SCREW_Y):

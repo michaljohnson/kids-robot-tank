@@ -1,4 +1,4 @@
-"""Shared helpers and the running gear (sprockets, idlers, track links, trailer wheel, lenses).
+"""Shared helpers and the running gear (sprockets, idlers, track links, trailer wheel).
 Units: mm. Used by tank_v4.py and build_release.py. Older experimental parts in this file are not part of the release.
 """
 import math, os
@@ -173,7 +173,7 @@ def wheel(drive=True):
     w = w + cyl_z(fl, -1.2, 0.3, 0, 0) + cyl_z(fl, L - 0.3, L + 1.2, 0, 0)
     if drive:
         w = w + cyl_z(5, -3.2, -0.5, 0, 0)
-        d = cyl_z(1.5, -5, L + 2, 0, 0, 48) - box(1.25, -3, -6, 3, 3, L + 3)   # N20 D-shaft
+        d = cyl_z(1.42, -5, L + 2, 0, 0, 48) - box(1.15, -3, -6, 3, 3, L + 3)   # N20 D-shaft, press fit (v5: was 1.50/1.25, too loose)
         w = w - d
     else:
         w = w + cyl_z(4.5, -3.2, -0.5, 0, 0)
