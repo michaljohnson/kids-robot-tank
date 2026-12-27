@@ -18,12 +18,12 @@ Built by a parent and her 6-year-old son over the Christmas holidays. Everything
 
 | Task | Who |
 |---|---|
-| Pick colours, sort the printed parts | 👦 |
-| Build the tracks: link + pin, link + pin … (2 × 44) | 👦, adult melts the pin ends |
-| Screw the motors, lid, LEGO bed and plow | 👦 with help |
-| Battery, fuse and wiring | 🧑 |
-| Flash the firmware | 🧑 |
-| Practise in the [driving game](software/driving-game/), then the first real drive | 👦 🎉 |
+| Pick colours, sort the printed parts | 🧒 kid |
+| Build the tracks: link + pin, link + pin … (2 × 44) | 🧒 kid · 👩‍🔧 adult melts the pin ends |
+| Screw the motors, lid, LEGO bed and plow | 🧒 kid with 👩‍🔧 help |
+| Battery, fuse and wiring | 👩‍🔧 adult |
+| Flash the firmware | 👩‍🔧 adult |
+| Practise in the [driving game](software/driving-game/), then the first real drive | 🧒 kid 🎉 |
 
 ## Getting started
 
