@@ -19,7 +19,7 @@ Board package: [arduino-esp32](https://github.com/espressif/arduino-esp32). Add 
 | Folder | What it does | Status |
 | --- | --- | --- |
 | `camera_test/` | Opens the Wi-Fi network `Panzer-Cam` (password `panzer123`) and streams the camera to `http://192.168.4.1/stream`. Works without any soldering. | ✅ |
-| `robot/` | Main firmware: Xbox controller driving (Bluepad32), encoders, distance and edge sensor stop, lights, horn | 🚧 in progress |
+| `robot/` | Drive firmware v1: Xbox controller driving (Bluepad32). Encoders, sensors, lights and horn follow. | 🚧 v1 |
 | `ros_mode/` | micro-ROS mode (ROS 2 topics for drive, sensors and odometry) | 🚧 in progress |
 
 ## Camera ribbon
