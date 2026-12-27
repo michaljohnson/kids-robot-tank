@@ -1,0 +1,25 @@
+partdown 3
+part "Front sensors" {
+  bought
+  designation ""
+  mass 10 g
+  color "#202428"
+
+  // rough: camera, distance sensor and edge sensor, in the body's coordinates.
+  sketch cam_plan on xz(91.5 mm) { cam = rect(9 mm, 9 mm, center: [-14 mm, 57 mm]) }
+  camera = extrude(cam_plan, 6 mm)
+  sketch tof_plan on xz(95.9 mm) { tof = rect(20 mm, 20 mm, center: [14 mm, 57 mm], corner: 1 mm) }
+  tof = extrude(tof_plan, 1.6 mm)
+  sketch edge_plan on xy(32 mm) { pcb = rect(14 mm, 31 mm, center: [40 mm, -80 mm]) }
+  edge_pcb = extrude(edge_plan, 1.6 mm)
+  sketch edge_block_plan on xy(32 mm) { block = rect(10 mm, 6 mm, center: [40 mm, -90 mm]) }
+  edge_block = extrude(edge_block_plan, 9.5 mm, down: true)
+  // rough: buzzer module on its boss at the back left.
+  sketch buzzer_plan on xy(28.5 mm) { pcb = rect(13 mm, 33 mm, center: [-44.5 mm, 66.5 mm]) }
+  buzzer_pcb = extrude(buzzer_plan, 1.6 mm)
+  sketch buzzer_can_plan on xy(30.1 mm) { can = circle(d: 12 mm, center: [-44.5 mm, 73 mm]) }
+  buzzer_can = extrude(buzzer_can_plan, 9 mm)
+  color edge_pcb "#1f5fbf"
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

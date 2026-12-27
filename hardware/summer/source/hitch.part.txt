@@ -1,0 +1,36 @@
+partdown 3
+part "Trailer hitch" {
+  material "PLA"
+  color "#f07a1a"
+  made by print
+  or made by print, material "PETG"
+
+  // why: made to fit the owner's existing printed trailer: its drawbar (8 x 3 mm) ends in a 10 mm ring with a 3.5 mm hole, and its underside sits 15.6 mm above the ground, so the tongue's top is at that height (user's choice).
+  // The 67 mm wheels on axles at 33.5 mm stand on z = 0.
+  let ground_z = 0 mm
+  param bar_h = 15.6 mm in 12..20 mm "Trailer drawbar height above ground"
+  param tongue_t = 7 mm in 5..8 mm "Tongue thickness"
+  param tongue_w = 14 mm in 12..18 mm "Tongue width"
+  // why: the ring sits 25 mm behind the body, so the trailer's 44 mm wide box clears the back of the robot when it swings 45 deg to either side.
+  param ring_y = 125 mm in 115..140 mm "Trailer ring position"
+  let top_z = ground_z + bar_h
+  let low_z = top_z - tongue_t
+
+  // Back plate, screwed to the body with 2 M3 screws; it reaches down to the low tongue.
+  sketch plate_plan on xz(-104 mm) { plate = rect(32 mm, 38 mm - low_z, center: [0, (38 mm + low_z) / 2], corner: 3 mm) }
+  plate = extrude(plate_plan, 4 mm)
+  // The trailer's ring lies on this tongue.
+  sketch tongue_plan on xy(low_z) { tongue = rect(tongue_w, ring_y - 101 mm, center: [0, (ring_y + 101 mm) / 2]) + circle(d: tongue_w, center: [0, ring_y]) }
+  tongue = extrude(tongue_plan, tongue_t)
+  tongue_root = fillet(edges(tongue.end, plate, concave), 2 mm)
+  tongue_edges = fillet(edges(tongue.end, tongue.sides), 1 mm)
+  // why: an M3 screw goes down through the trailer ring and this hole into a nut held in the pocket underneath, so nothing is glued.
+  pin_hole = hole(tongue.end, at: [0, ring_y], d: 3.4 mm)
+  sketch nut_plan on xy(low_z + 2.6 mm) { nut = move(ngon(6, across: 5.9 mm), by: [0, ring_y]) }
+  nut_trap = cut(nut_plan, depth: 2.6 mm)
+  // A gusset ties the tongue to the plate, clear of the ring.
+  gusset = rib([[104.5 mm, top_z + 14 mm], [116 mm, top_z - 0.5 mm]], on: yz, thickness: 4 mm)
+  screws = hole(plate.start, at: [[-10 mm, 30 mm], [10 mm, 30 mm]], d: 3.4 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

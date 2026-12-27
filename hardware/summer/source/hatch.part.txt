@@ -1,0 +1,20 @@
+partdown 3
+part "Power hatch" {
+  material "PLA"
+  color "#f07a1a"
+  made by print
+  or made by print, material "PETG"
+
+  // why: lifts out by hand to reach the battery plug; a friction fit holds it, no tools needed.
+  param fit = 0.2 mm in 0.1..0.4 mm "Gap to the lid"
+  sketch cap_plan on xy(75.5 mm) { cap = rect(81 mm - 2 * fit, 45 mm - 2 * fit, center: [10 mm, -70 mm], corner: 4 mm) }
+  cap = extrude(cap_plan, 1.5 mm)
+  sketch plug_plan on xy(75.5 mm) { plug = rect(74 mm - 2 * fit, 38 mm - 2 * fit, center: [10 mm, -70 mm], corner: 3 mm) }
+  plug = extrude(plug_plan, 3 mm, down: true)
+  cap_edge = fillet(edges(cap.end), 0.6 mm)
+  // A lightning mark says what's under it.
+  sketch bolt_plan on cap.end { bolt = polygon([[-3 mm, -58 mm], [3 mm, -68 mm], [-1 mm, -68 mm], [3 mm, -80 mm], [-4 mm, -66 mm], [0 mm, -66 mm]]) }
+  bolt_mark = cut(bolt_plan, depth: 0.6 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

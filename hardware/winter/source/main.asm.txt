@@ -1,0 +1,71 @@
+partdown 3
+assembly "Robot v2 Winter" {
+  use body = part("body.part")
+  use lid = part("lid.part")
+  use bed = part("bed.part")
+  use plow = part("plow.part")
+  use hitch = part("hitch.part")
+  use board = part("electronics.part")
+  use battery = part("battery.part")
+  use sensors = part("sensors.part")
+  use cam_clamp = part("camera_clamp.part")
+  use motor_fr = part("tt_motor.part")
+  use motor_rr = part("tt_motor.part")
+  use motor_fl = part("tt_motor.part")
+  use motor_rl = part("tt_motor.part")
+  use sprocket_fr = part("sprocket.part")
+  use sprocket_rr = part("sprocket.part")
+  use sprocket_fl = part("sprocket.part")
+  use sprocket_rl = part("sprocket.part")
+  use shaft_fr = part("tt_shaft.part")
+  use shaft_rr = part("tt_shaft.part")
+  use shaft_fl = part("tt_shaft.part")
+  use shaft_rl = part("tt_shaft.part")
+  use track_r = part("track.part")
+  use track_l = part("track.part")
+
+  joint lid_on = fixed(body.origin, lid.origin, same_way: true)
+  joint bed_on = fixed(body.origin, bed.origin, same_way: true)
+  joint plow_on = fixed(body.origin, plow.origin, same_way: true)
+  joint hitch_on = fixed(body.origin, hitch.origin, same_way: true)
+  joint sensors_in = fixed(body.origin, sensors.origin, same_way: true)
+  joint cam_clamp_on = fixed(body.origin, cam_clamp.origin, same_way: true)
+
+  // The board sits on standoffs above the battery.
+  frame board_seat = place(origin: [0, 52 mm, 46 mm], z: [0, 0, 1], x: [1, 0, 0])
+  joint board_in = fixed(board_seat, board.mount, same_way: true)
+  frame battery_seat = place(origin: [0, -41.5 mm, 20.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  joint battery_in = fixed(battery_seat, battery.mount, same_way: true)
+
+  // Each motor's shaft sits at the axle; gearboxes point to the middle.
+  frame m_fr = place(origin: [77 mm, -65 mm, 33.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame m_rr = place(origin: [77 mm, 65 mm, 33.5 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame m_fl = place(origin: [-77 mm, -65 mm, 33.5 mm], z: [0, 0, -1], x: [-1, 0, 0])
+  frame m_rl = place(origin: [-77 mm, 65 mm, 33.5 mm], z: [0, 0, 1], x: [-1, 0, 0])
+  joint motor_fr_in = fixed(m_fr, motor_fr.mount, same_way: true)
+  joint motor_rr_in = fixed(m_rr, motor_rr.mount, same_way: true)
+  joint motor_fl_in = fixed(m_fl, motor_fl.mount, same_way: true)
+  joint motor_rl_in = fixed(m_rl, motor_rl.mount, same_way: true)
+
+  frame axle_fr = place(origin: [81 mm, -65 mm, 33.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame axle_rr = place(origin: [81 mm, 65 mm, 33.5 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame axle_fl = place(origin: [-81 mm, -65 mm, 33.5 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  frame axle_rl = place(origin: [-81 mm, 65 mm, 33.5 mm], z: [-1, 0, 0], x: [0, 1, 0])
+  joint spin_fr = revolute(axle_fr, sprocket_fr.hub_frame)
+  joint spin_rr = revolute(axle_rr, sprocket_rr.hub_frame)
+  joint spin_fl = revolute(axle_fl, sprocket_fl.hub_frame)
+  joint spin_rl = revolute(axle_rl, sprocket_rl.hub_frame)
+  // Each motor's output shaft turns with its sprocket.
+  joint shaft_fr_on = fixed(sprocket_fr.hub_frame, shaft_fr.hub_frame, same_way: true)
+  joint shaft_rr_on = fixed(sprocket_rr.hub_frame, shaft_rr.hub_frame, same_way: true)
+  joint shaft_fl_on = fixed(sprocket_fl.hub_frame, shaft_fl.hub_frame, same_way: true)
+  joint shaft_rl_on = fixed(sprocket_rl.hub_frame, shaft_rl.hub_frame, same_way: true)
+
+  // The tracks run on the sprockets, 12 mm wide, centred 10.5 mm out from each sprocket face.
+  frame track_seat_r = place(origin: [85.5 mm, 0, 33.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame track_seat_l = place(origin: [-97.5 mm, 0, 33.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  joint track_r_on = fixed(track_seat_r, track_r.mount, same_way: true)
+  joint track_l_on = fixed(track_seat_l, track_l.mount, same_way: true)
+
+  check no_collisions(sweep: [])
+}

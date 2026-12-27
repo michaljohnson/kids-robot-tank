@@ -1,0 +1,11 @@
+partdown 3
+part "Camera clamp" {
+  // rough: holds the OV2640 camera module against the inside of the face with 2 M3 screws into the bosses, so the camera is not glued.
+  made by print
+  material "PLA"
+  color "#8a8f98"
+  sketch plate_plan on xz(89.5 mm) { plate = rect(30 mm, 12 mm, center: [-14 mm, 57 mm], corner: 2 mm) - rect(8 mm, 4 mm, center: [-14 mm, 51 mm]) - circle(d: 3.4 mm, center: [-24 mm, 57 mm]) - circle(d: 3.4 mm, center: [-4 mm, 57 mm]) }
+  plate = extrude(plate_plan, 2 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

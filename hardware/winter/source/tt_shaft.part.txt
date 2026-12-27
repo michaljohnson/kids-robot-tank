@@ -1,0 +1,14 @@
+partdown 3
+part "TT output shaft" {
+  bought
+  designation ""
+  mass 1 g
+  color "#f5f5f0"
+
+  // rough: the TT motor's output shaft, which turns with the sprocket; two flats, 3.7 mm across.
+  // why: it starts 0.5 mm clear of the gearbox face so it can turn.
+  sketch shaft_plan on yz(-3.5 mm) { shaft = circle(d: 5.4 mm) & rect(3.7 mm, 8 mm) }
+  shaft = extrude(shaft_plan, 9 mm)
+
+  frame hub_frame = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+}

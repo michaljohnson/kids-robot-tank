@@ -1,0 +1,19 @@
+partdown 3
+part "Romeo ESP32-S3" {
+  bought
+  designation "DFRobot Romeo ESP32-S3 (DFR0994)"
+  mass 40 g
+  color "#1b1f24"
+
+  // rough: board outline and parts simplified.
+  sketch pcb_plan on xy { pcb = rect(75 mm, 90 mm, corner: 3 mm) }
+  pcb = extrude(pcb_plan, 1.6 mm)
+  sketch terminal_plan on pcb.end { terminals = rect(68 mm, 8 mm, center: [0, 38 mm]) }
+  terminals = extrude(terminal_plan, 10 mm)
+  color terminals "#2f8f4e"
+  sketch module_plan on pcb.end { module = rect(18 mm, 25 mm, center: [-20 mm, -15 mm]) }
+  esp_module = extrude(module_plan, 3.2 mm)
+  color esp_module "#b9bcc2"
+
+  frame mount = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

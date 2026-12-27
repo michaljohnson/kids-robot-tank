@@ -1,35 +1,35 @@
-# Printing
+# Printing (v2)
 
-The default settings work for every part: **PLA, 0.2 mm layers, 3 walls, 25 % infill, no supports.** Every STL is already oriented for printing. Put each colour or material on its own plate, and never mix PLA and PETG on one plate.
+> ⚠️ **Measure first.** Several sizes (motor holes, sensor holes, camera, trailer hitch) are still estimates. Wait until your parts have arrived and compare them with the design before you print the body. The track links can be printed any time.
 
-| File | Qty to print | Colour (ours) | Notes |
-| --- | --- | --- | --- |
-| `01_chassis.stl` | 1 | black | Biggest part, best printed overnight |
-| `02_lid.stl` | 1 | black | Top face on the bed |
-| `03_electronics_deck.stl` | 1 | black | |
-| `04_front_face_decor.stl` | 1 | black | Optional decor plate, glued onto the front |
-| `05_drive_sprocket_x2.stl` | **2** | black | |
-| `06_idler_wheel_x2.stl` | **2** | black | |
-| `07_track_links_28x_print_twice.stl` | **2** (= 56 links) | black | One plate = one track. Print a few spare links too |
-| `08_cargo_bed_LEGO.stl` | 1 | green | Fits real LEGO bricks |
-| `09_snow_plow.stl` | 1 | blue | Prints without supports |
-| `10_trailer.stl` | 1 | red | LEGO studs on top |
-| `11_trailer_wheel_x2.stl` | **2** | black | |
-| `12_lenses_front_x2_PETG.stl` | 1 | clear PETG | Headlights |
-| `13_lenses_lid_x2_PETG.stl` | 1 | clear PETG | Eyes in the lid. The lid holes come out slightly bigger, so these plugs are a bit thicker |
+The print files are ready-made plates for Bambu Studio, OrcaSlicer or PrusaSlicer (`.3mf`, with walls, infill and supports already set). Material: **PLA**, 0.4 mm nozzle, 0.2 mm layers.
 
-For the clear PETG lenses, use the PETG profile and a textured PEI plate (or glue stick on smooth PEI).
+## Winter (tracks) – `hardware/winter/print/`
 
-## Tracks
+| File | Parts | Colour |
+|---|---|---|
+| `robot-v2-winter-plate-1-pla.3mf` | lid with fenders | black |
+| `robot-v2-winter-plate-2-pla.3mf` | robot body | black |
+| `robot-v2-winter-plate-3-pla.3mf` | LEGO cargo bed, trailer hitch, camera clamp | green, orange, grey |
+| `robot-v2-winter-plate-4-pla.3mf` | snow plow | blue |
+| `sprocket-print-4x.stl` | track sprocket, **print 4** | grey |
+| `track-links-28x.stl` | 28 track links, **print 4 plates** (= 112, you need 88) | black |
 
-Each track has 28 links. They are joined with **1.75 mm filament pieces cut to 12 mm**: push a pin through, then briefly touch both ends with the soldering iron so they mushroom into little rivets. The holes are tight on one link and loose on the next, so the joint turns freely.
+## Summer (wheels) – `hardware/summer/print/`
 
-## If something does not fit
+| File | Parts | Colour |
+|---|---|---|
+| `robot-v2-summer-plate-1.3mf` | lid with fenders | black |
+| `robot-v2-summer-plate-2.3mf` | robot body, power hatch | black, orange |
+| `robot-v2-summer-plate-3.3mf` | LEGO cargo bed, trailer hitch, camera clamp | green, orange, grey |
+| `robot-v2-summer-plate-4.3mf` | snow plow | blue |
 
-All fits are constants in `hardware/cad/`. Change the value and rebuild:
+The summer version uses the wheels that come with the yellow TT motors (67 mm).
 
-| What | Constant | File |
-| --- | --- | --- |
-| LEGO bricks too loose or too tight | `STUD_R` | `tank_base.py` |
-| Track pin too loose or too tight | `PIN_TIGHT` / `PIN_LOOSE` | `tank_base.py` |
-| Lenses fall out | plug radius in `eye_lens()` | `build_release.py` |
+## Track links
+
+Each track is a loop of **44 links** (10 mm pitch, 12 mm wide). Join them with pieces of **1.75 mm filament cut to 12 mm**: push a pin through, then briefly touch both ends with a soldering iron so they mushroom into little rivets. The holes are tight on one link and loose on the next, so the joint turns freely.
+
+## Changing the design
+
+`hardware/*/source/` holds the parametric source (Partdown) of every part. Sizes such as wall thickness, hitch height or track width are named values at the top of each file.

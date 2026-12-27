@@ -1,27 +1,40 @@
 # Firmware
 
-Target board: **DFRobot FireBeetle 2 ESP32-S3-U** (DFR0975-U).
+| Folder | Board | What it does | Status |
+|---|---|---|---|
+| `robot_v2/` | DFRobot Romeo ESP32-S3 | Xbox controller drives 4 motors; turbo, horn, sensor stops, safety stops | written, **not yet tested on hardware** |
+| `../v1-firebeetle/firmware/` | FireBeetle 2 ESP32-S3 | firmware of the first, smaller tank | v1 |
 
-## Arduino IDE settings
+## Setup (Arduino IDE)
 
-| Setting | Value |
-| --- | --- |
-| Board | ESP32S3 Dev Module |
-| USB CDC On Boot | Enabled |
-| PSRAM | OPI PSRAM |
-| Flash Size | 16MB |
-| Partition Scheme | Huge APP |
+1. **Settings → Additional boards manager URLs**, add
+   `https://raw.githubusercontent.com/ricardoquesada/esp32-arduino-lib-builder/master/bluepad32_files/package_esp32_bluepad32_index.json`
+2. **Boards Manager** → install **esp32_bluepad32**.
+3. **Tools → Board → esp32_bluepad32 → ESP32S3 Dev Module**, USB CDC On Boot = Enabled, Flash Size = 16MB, PSRAM = OPI PSRAM.
+4. Only if you use the distance sensor: **Library Manager** → install **VL53L0X** (Pololu) and set `USE_DISTANCE_SENSOR 1`.
+5. Connect the Romeo by USB-C and upload `robot_v2/robot_v2.ino`.
 
-Board package: [arduino-esp32](https://github.com/espressif/arduino-esp32). Add `https://espressif.github.io/arduino-esp32/package_esp32_index.json` to the Boards Manager URLs.
+[Bluepad32](https://github.com/ricardoquesada/bluepad32) handles the controller.
 
-## Sketches
+## Controls
 
-| Folder | What it does | Status |
-| --- | --- | --- |
-| `camera_test/` | Opens the Wi-Fi network `Panzer-Cam` (password `panzer123`) and streams the camera to `http://192.168.4.1/stream`. Works without any soldering. | ✅ |
-| `robot/` | Drive firmware v1: Xbox controller driving (Bluepad32). Encoders, sensors, lights and horn follow. | 🚧 v1 |
-| `ros_mode/` | micro-ROS mode (ROS 2 topics for drive, sensors and odometry) | 🚧 in progress |
+| Input | Action |
+|---|---|
+| Left stick | drive and steer |
+| RB (hold) | turbo |
+| B | stop immediately |
+| A | horn (with buzzer) |
 
-## Camera ribbon
+To pair, hold the small pairing button on top of the Xbox controller until the logo blinks fast. The controller rumbles once when it is connected.
 
-The ribbon goes into the connector labelled **CAM** (the one closer to the USB-C port), with the **gold contacts facing up**, away from the board. Lift the black latch, slide the ribbon in flat, and press the latch down.
+## Safety in the firmware
+
+- Motors stop when the controller disconnects or goes silent for 0.5 s.
+- Motor voltage is capped at about **6 V** (TT motors are rated 3–6 V; a full 2S battery has 8.4 V).
+- Speed ramps up and down gently to protect the plastic gears.
+- Optional sensors block forward driving near walls and edges; reversing and turning still work.
+- The Romeo cannot measure battery voltage. The **LiPo alarm** on the balance plug does that job.
+
+## First test
+
+Lift the robot so the tracks are in the air. Push the stick forward: all four motors should turn the "forward" way. Fix any motor that turns backwards with `INVERT[]` at the top of the sketch.

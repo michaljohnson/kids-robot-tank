@@ -1,0 +1,23 @@
+partdown 3
+part "Snow plow" {
+  material "PLA"
+  color "#2f6fd6"
+  made by print
+  or made by print, material "PETG"
+
+  param blade_w = 230 mm in 180..250 mm "Plow width"
+  param blade_t = 3.5 mm in 2.5..5 mm "Blade thickness"
+
+  // A curved blade that rolls the snow forward, 2 mm above the ground.
+  sketch blade_plan on yz { blade = stroke([-142 mm, 4 mm], spline([[-134 mm, 17 mm], [-130 mm, 31 mm], [-134 mm, 45 mm]]), width: blade_t) }
+  blade = extrude(blade_plan, blade_w, both: true)
+  // why: thick arms, each held by its own back plate with 2 M3 screws (user wants it sturdy).
+  sketch arm_plan on xy(22 mm) { arms = rect(20 mm, 27 mm, center: [-40 mm, -115.5 mm], corner: 2 mm) + rect(20 mm, 27 mm, center: [40 mm, -115.5 mm], corner: 2 mm) }
+  arms = extrude(arm_plan, 10 mm)
+  sketch plate_plan on xz(100 mm) { plates = rect(44 mm, 20 mm, center: [-40 mm, 28 mm], corner: 3 mm) + rect(44 mm, 20 mm, center: [40 mm, 28 mm], corner: 3 mm) }
+  plates = extrude(plate_plan, 4 mm)
+  arm_roots = fillet(edges(arms, plates, concave), 3 mm)
+  screws = hole(plates.end, at: [[-56 mm, 28 mm], [-24 mm, 28 mm], [24 mm, 28 mm], [56 mm, 28 mm]], d: 3.4 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,34 @@
+partdown 3
+part "Lid with fenders" {
+  material "PLA"
+  color "#2b2d31"
+  made by print
+  or made by print, material "PETG"
+
+  param thick = 3 mm in 2..5 mm "Lid thickness"
+
+  // The lid covers the body and reaches out over the wheels as fenders.
+  sketch plan on xy(74 mm) { outline = rect(160 mm, 200 mm, corner: 12 mm) + rect(30 mm, 82 mm, center: [93 mm, -65 mm], corner: 6 mm) + rect(30 mm, 82 mm, center: [-93 mm, -65 mm], corner: 6 mm) + rect(30 mm, 82 mm, center: [93 mm, 65 mm], corner: 6 mm) + rect(30 mm, 82 mm, center: [-93 mm, 65 mm], corner: 6 mm) }
+  lid = extrude(plan, thick)
+  // A short skirt on each fender's outer edge, clear of the 67 mm wheels.
+  sketch skirt_plan on xy(74 mm) { skirts = rect(3 mm, 70 mm, center: [106.5 mm, -65 mm], corner: 1 mm) + rect(3 mm, 70 mm, center: [-106.5 mm, -65 mm], corner: 1 mm) + rect(3 mm, 70 mm, center: [106.5 mm, 65 mm], corner: 1 mm) + rect(3 mm, 70 mm, center: [-106.5 mm, 65 mm], corner: 1 mm) }
+  skirts = extrude(skirt_plan, 4 mm, down: true)
+  top_edge = fillet(edges(lid.end, lid.sides), 1.5 mm)
+  // Four M3 screws into the body's corner posts.
+  corner_screws = hole(lid.end, at: mirrored([[72 mm, 92 mm]], across: both), d: 3.4 mm, countersink_d: 6.5 mm)
+  // Four M3 screws from below hold the LEGO bed.
+  bed_screws = hole(lid.start, at: [[-58 mm, 22 mm], [58 mm, 22 mm], [-58 mm, -80 mm], [58 mm, -80 mm]], d: 3.4 mm, countersink_d: 6.5 mm)
+  // why: a tool-free power hatch over the battery's XT60 and its cradle, so the battery can be unplugged at once (safety review).
+  sketch hatch_pocket_plan on lid.end { pocket = rect(81 mm, 45 mm, center: [10 mm, -70 mm], corner: 4 mm) }
+  hatch_pocket = cut(hatch_pocket_plan, depth: 1.5 mm)
+  sketch hatch_hole_plan on lid.end { opening = rect(74 mm, 38 mm, center: [10 mm, -70 mm], corner: 3 mm) }
+  hatch_opening = cut(hatch_hole_plan, depth: 4 mm)
+  // A finger notch to lift the hatch out.
+  sketch notch_plan on lid.end { notch = circle(d: 14 mm, center: [0, -94 mm]) }
+  hatch_notch = cut(notch_plan, depth: 1.5 mm)
+  // A slot for the wires to the front sensors, under the bed.
+  sketch cable_plan on lid.end { slot_hole = slot(from: [-12 mm, 20 mm], to: [12 mm, 20 mm], width: 8 mm) }
+  cable_slot = cut(cable_plan, depth: 5 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

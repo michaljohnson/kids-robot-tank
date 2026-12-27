@@ -1,0 +1,36 @@
+partdown 3
+part "Track sprocket" {
+  material "PETG"
+  color "#8a8f98"
+  made by print
+  or made by print, material "PLA"
+
+  // why: same 10 mm pitch as the person's printed track links, with 18 teeth so the track reaches the ground below the body.
+  param teeth: count = 18 in 14..22 "Teeth"
+  let pitch = 10 mm
+  let r_pitch = pitch / (2 * sin(180 deg / teeth))
+  let r_seat = r_pitch * cos(180 deg / teeth) - 2.2 mm
+  param track_w = 12 mm in 10..16 mm "Track width"
+
+  // Hub on the motor side, 3 mm long.
+  sketch hub_plan on yz { hub = circle(r: 6 mm) }
+  hub = extrude(hub_plan, 3 mm)
+  // Inner flange, core and outer flange keep the track on.
+  sketch flange_plan on yz(3 mm) { flange = circle(r: r_seat + 1.6 mm) }
+  inner_flange = extrude(flange_plan, 1.2 mm)
+  sketch core_plan on yz(4.2 mm) { core = circle(r: r_seat - 0.4 mm) }
+  core = extrude(core_plan, track_w + 0.6 mm)
+  sketch outer_plan on yz(4.8 mm + track_w) { flange = circle(r: r_seat + 1.6 mm) }
+  outer_flange = extrude(outer_plan, 1.2 mm)
+  // One tooth per link pokes into the link's window, in the middle of the track.
+  sketch tooth_plan on yz(8.8 mm + (track_w - 12 mm) / 2) { teeth_ring = spin(rect(4.2 mm, 2 mm, center: [r_seat + 0.9 mm, 0]), count: teeth) }
+  tooth_row = extrude(tooth_plan, 3.4 mm)
+  // why: double-D bore for the TT motor shaft, press fit.
+  sketch bore_plan on yz { bore = circle(d: 5.5 mm) & rect(3.8 mm, 8 mm) }
+  bore = cut(bore_plan, depth: 60 mm, both: true)
+  // Lightening holes.
+  sketch light_plan on yz { holes = repeat(circle(d: 6 mm), at: ring(center: [0, 0], d: 30 mm, count: 6)) }
+  light_holes = cut(light_plan, depth: 60 mm, both: true)
+
+  frame hub_frame = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+}

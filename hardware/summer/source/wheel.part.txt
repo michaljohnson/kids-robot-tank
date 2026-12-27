@@ -1,0 +1,18 @@
+partdown 3
+part "Wheel 67 mm" {
+  bought
+  designation ""
+  mass 25 g
+  color "#1d1d1f"
+
+  // rough: the wheel that comes with the TT motor, 67 x 25 mm.
+  sketch tire_plan on yz { tire = circle(d: 67 mm) - spin(rect(3 mm, 4 mm, center: [0, 33.5 mm]), count: 30) }
+  tire = extrude(tire_plan, 25 mm)
+  sketch hub_plan on tire.end { hub = circle(d: 44 mm) }
+  hub = cut(hub_plan, depth: 4 mm)
+  color hub.floor "#f2c230"
+  color hub.walls "#f2c230"
+  bore = hole(tire.start, at: [0, 0], d: 5.4 mm, depth: 10 mm)
+
+  frame hub_frame = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 1, 0])
+}

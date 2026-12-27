@@ -1,0 +1,25 @@
+partdown 3
+part "LEGO cargo bed" {
+  material "PLA"
+  color "#3fae49"
+  made by print
+  or made by print, material "PETG"
+
+  // why: 5.05 mm studs held LEGO firmly on this printer in an earlier test (user's print).
+  param stud_d = 5.05 mm in 4.8..5.2 mm "LEGO stud diameter"
+  param wall_h = 14 mm in 8..20 mm "Bed height"
+
+  sketch plan on xy(77 mm) { outline = rect(132 mm, 118 mm, center: [0, 29 mm], corner: 5 mm) }
+  bed = extrude(plan, wall_h)
+  hollow = shell(open: bed.end, wall: 2 mm)
+  // Bosses for the 4 screws that come up through the lid.
+  sketch boss_plan on hollow.floor { bosses = repeat(circle(d: 8 mm), at: [[-58 mm, -22 mm], [58 mm, -22 mm], [-58 mm, 80 mm], [58 mm, 80 mm]]) }
+  bosses = extrude(boss_plan, 5 mm)
+  // LEGO studs on an 8 mm grid, so bricks clip on.
+  sketch stud_plan on hollow.floor { studs = repeat(circle(d: stud_d), at: grid(center: [0, 29 mm], count: [15, 13], step: [8 mm, 8 mm])) }
+  studs = extrude(stud_plan, 1.8 mm)
+  rim = fillet(edges(bed.end), 0.8 mm)
+  screw_pilots = hole(bed.start, at: [[-58 mm, 22 mm], [58 mm, 22 mm], [-58 mm, -80 mm], [58 mm, -80 mm]], d: 2.5 mm, depth: 6.5 mm)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

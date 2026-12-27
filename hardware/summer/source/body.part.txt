@@ -1,0 +1,143 @@
+partdown 3
+part "Robot body" {
+  material "PLA"
+  color "#2b2d31"
+  made by print
+  or made by print, material "PETG"
+
+  param wall = 2.5 mm in 2..4 mm "Wall thickness"
+  param height = 56 mm in 45..70 mm "Body height"
+
+  // The tub sits 18 mm above the ground; the top stays open for the lid.
+  sketch plan on xy(18 mm) { outline = rect(160 mm, 200 mm, corner: 12 mm) }
+  tub = extrude(plan, height)
+  // Soft lower edge, like a toy.
+  lower_edge = fillet(edges(tub.start, tub.sides), 4 mm)
+  hollow = shell(open: tub.end, wall: wall)
+
+
+  // why: the robot face is printed with the body, so nothing has to be glued on (user's choice).
+  sketch face_plan on tub.front { panel = rect(124 mm, 30 mm, center: [0, 57 mm], corner: 6 mm) }
+  face = extrude(face_plan, 4 mm)
+  face_edge = fillet(edges(face.end, face.sides), 1.5 mm)
+  // why: no LED eyes; the owner buys no LEDs, and open holes would let snow and water in, so the face stays flat there (user's choice).
+  // Camera window, 9.3 mm square for the 9 x 9 mm module.
+  sketch cam_plan on face.end { cam = rect(9.3 mm, 9.3 mm, center: [-14 mm, 57 mm]) }
+  cam_window = cut(cam_plan, depth: 8 mm)
+  // Window for the distance sensor.
+  sketch tof_plan on face.end { tof = rect(16 mm, 9 mm, center: [14 mm, 57 mm], corner: 2 mm) }
+  tof_window = cut(tof_plan, depth: 8 mm)
+  // A small grille mouth, just for the look.
+  sketch mouth_plan on face.end { mouth = repeat(slot(from: [-5 mm, 0], to: [5 mm, 0], width: 3 mm), at: row(from: [-21 mm, 47 mm], to: [21 mm, 47 mm], count: 4)) }
+  mouth = cut(mouth_plan, depth: 2 mm)
+
+  // Motor shafts pass through both side walls.
+  shaft_holes = hole(tub.right, at: [[-65 mm, 33.5 mm], [65 mm, 33.5 mm]], d: 8 mm)
+  // rough: TT motor mounting holes; confirm their spacing on the real motor.
+  // why: countersunk M3 x 30 screws from outside, through wall and gearbox into captive nuts, so nothing is glued (user's choice); heads sit flush clear of the sprockets.
+  motor_screws = hole(tub.right, at: [[-50 mm, 33.5 mm], [-32.5 mm, 33.5 mm], [50 mm, 33.5 mm], [32.5 mm, 33.5 mm]], d: 3.4 mm, depth: 27 mm, countersink_d: 6.5 mm)
+  motor_screws_left = hole(tub.left, at: [[-50 mm, 33.5 mm], [-32.5 mm, 33.5 mm], [50 mm, 33.5 mm], [32.5 mm, 33.5 mm]], d: 3.4 mm, depth: 27 mm, countersink_d: 6.5 mm)
+
+  // Pads that the TT gearboxes sit on.
+  sketch pad_plan on hollow.floor { pads = rect(18 mm, 48 mm, center: [68 mm, -52 mm]) + rect(18 mm, 48 mm, center: [-68 mm, -52 mm]) + rect(18 mm, 48 mm, center: [68 mm, 52 mm]) + rect(18 mm, 48 mm, center: [-68 mm, 52 mm]) }
+  motor_pads = extrude(pad_plan, 1.75 mm)
+
+  // why: a clamp block on the inner side of each gearbox holds the M3 nuts, so the motor is clamped between wall and block and can't turn or work loose (user wants everything screwed).
+  sketch motor_block_plan on hollow.floor { blocks = rect(5 mm, 26 mm, center: [56 mm, -41.25 mm]) + rect(5 mm, 26 mm, center: [56 mm, 41.25 mm]) + rect(5 mm, 26 mm, center: [-56 mm, -41.25 mm]) + rect(5 mm, 26 mm, center: [-56 mm, 41.25 mm]) }
+  motor_blocks = extrude(motor_block_plan, 21.5 mm)
+  // Hex pockets that hold the M3 nuts in the clamp blocks.
+  sketch nut_right_plan on yz(56.1 mm) { nuts = repeat(ngon(6, across: 5.9 mm), at: [[-50 mm, 33.5 mm], [-32.5 mm, 33.5 mm], [50 mm, 33.5 mm], [32.5 mm, 33.5 mm]]) }
+  nut_traps_right = cut(nut_right_plan, depth: 2.6 mm)
+  sketch nut_left_plan on yz(-53.5 mm) { nuts = repeat(ngon(6, across: 5.9 mm), at: [[-50 mm, 33.5 mm], [-32.5 mm, 33.5 mm], [50 mm, 33.5 mm], [32.5 mm, 33.5 mm]]) }
+  nut_traps_left = cut(nut_left_plan, depth: 2.6 mm)
+
+  // Corner posts that the lid screws into.
+  sketch post_plan on hollow.floor { posts = repeat(circle(d: 8 mm), at: mirrored([[72 mm, 92 mm]], across: both)) }
+  lid_posts = extrude(post_plan, 53.5 mm)
+  sketch post_pilot_plan on xy(74 mm) { pilots = repeat(circle(d: 2.5 mm), at: mirrored([[72 mm, 92 mm]], across: both)) }
+  lid_pilots = cut(post_pilot_plan, depth: 12 mm)
+
+  // rough: Romeo mounting-hole spacing guessed; check against the board.
+  sketch standoff_plan on hollow.floor { standoffs = repeat(circle(d: 7 mm), at: [[-33.5 mm, 11 mm], [33.5 mm, 11 mm], [-33.5 mm, 93 mm], [33.5 mm, 93 mm]]) }
+  board_standoffs = extrude(standoff_plan, 28.5 mm)
+  sketch standoff_pilot_plan on xy(49 mm) { pilots = repeat(circle(d: 2.5 mm), at: [[-33.5 mm, 11 mm], [33.5 mm, 11 mm], [-33.5 mm, 93 mm], [33.5 mm, 93 mm]]) }
+  standoff_pilots = cut(standoff_pilot_plan, depth: 8 mm)
+
+  // why: the battery rides on ribs, so meltwater on the floor stays below it (safety review); velcro holds it down.
+  sketch rib_plan on hollow.floor { ribs = rect(30 mm, 4 mm, center: [0, -80 mm]) + rect(30 mm, 4 mm, center: [0, -46 mm]) + rect(30 mm, 4 mm, center: [0, -12 mm]) }
+  battery_ribs = extrude(rib_plan, 3 mm)
+  // Low rails that keep the battery in its lane.
+  sketch rail_plan on hollow.floor { rails = rect(2 mm, 100 mm, center: [-19.5 mm, -46 mm]) + rect(2 mm, 100 mm, center: [19.5 mm, -46 mm]) }
+  battery_rails = extrude(rail_plan, 9 mm)
+
+  // Edge sensor looks down through the floor.
+  sketch edge_window_plan on xy(18 mm) { window = rect(12 mm, 10 mm, center: [40 mm, -90 mm]) }
+  edge_window = cut(edge_window_plan, depth: 6 mm, both: true)
+  // why: a chimney round the floor window keeps snow and meltwater away from the battery (safety review).
+  sketch chimney_plan on hollow.floor { collar = rect(18 mm, 16 mm, center: [40 mm, -90 mm]) - rect(12 mm, 10 mm, center: [40 mm, -90 mm]) }
+  edge_chimney = extrude(chimney_plan, 9 mm)
+  sketch edge_boss_plan on hollow.floor { boss = circle(d: 6 mm, center: [40 mm, -68 mm]) }
+  edge_boss = extrude(edge_boss_plan, 11.5 mm)
+  sketch edge_pilot_plan on xy(32 mm) { pilot = circle(d: 2.5 mm, center: [40 mm, -68 mm]) }
+  edge_pilot = cut(edge_pilot_plan, depth: 8 mm)
+
+  // why: the plow is screwed on with 4 M3 screws and nuts (user wants it sturdy and removable for summer).
+  plow_screws = hole(tub.front, at: [[-56 mm, 28 mm], [-24 mm, 28 mm], [24 mm, 28 mm], [56 mm, 28 mm]], d: 3.4 mm, depth: 4 mm)
+  hitch_screws = hole(tub.back, at: [[-10 mm, 30 mm], [10 mm, 30 mm]], d: 3.4 mm, depth: 4 mm)
+
+  // why: a cradle holds the XT60 pigtail plug, so pulling the battery plug loads the cradle, not the wires in the terminals (safety review).
+  sketch xt60_block_plan on hollow.floor { block = rect(19.5 mm, 16 mm, center: [34.75 mm, -54 mm], corner: 1.5 mm) }
+  xt60_cradle = extrude(xt60_block_plan, 19.5 mm)
+  sketch xt60_pocket_plan on xy(40 mm) { pocket = rect(15.8 mm, 14 mm, center: [34.75 mm, -55 mm]) }
+  xt60_pocket = cut(xt60_pocket_plan, depth: 8.5 mm)
+  // Slot in the back wall lets the wires out while the plug can't pass.
+  sketch xt60_wire_plan on xy(40 mm) { wires = rect(10 mm, 3 mm, center: [34.75 mm, -47 mm]) }
+  xt60_wire_slot = cut(xt60_wire_plan, depth: 8.5 mm)
+  // A cable tie through this tunnel clamps the plug in the cradle.
+  sketch xt60_tie_plan on yz(34.75 mm) { tunnel = rect(4 mm, 2.5 mm, center: [-54 mm, 28.5 mm]) }
+  xt60_tie_tunnel = cut(xt60_tie_plan, depth: 12 mm, both: true)
+  // why: a second cable-tie anchor behind the cradle takes strain off the pigtail wires (safety review).
+  sketch anchor_plan on hollow.floor { anchor = rect(14 mm, 6 mm, center: [35 mm, -39 mm], corner: 1 mm) }
+  tie_anchor = extrude(anchor_plan, 9.5 mm)
+  sketch anchor_tunnel_plan on yz(35 mm) { tunnel = rect(4 mm, 2.5 mm, center: [-39 mm, 25 mm]) }
+  tie_anchor_tunnel = cut(anchor_tunnel_plan, depth: 10 mm, both: true)
+  // why: a clip for a 5 A inline blade-fuse holder in the red lead, with a tie tunnel under it (safety review).
+  sketch fuse_block_plan on hollow.floor { block = rect(18 mm, 30 mm, center: [34 mm, -16 mm], corner: 1.5 mm) }
+  fuse_clip = extrude(fuse_block_plan, 14 mm)
+  sketch fuse_channel_plan on xy(34.5 mm) { channel = rect(14 mm, 32 mm, center: [34 mm, -16 mm]) }
+  fuse_channel = cut(fuse_channel_plan, depth: 10 mm)
+  sketch fuse_tie_plan on yz(34 mm) { tunnel = rect(4 mm, 2.5 mm, center: [-16 mm, 22.75 mm]) }
+  fuse_tie_tunnel = cut(fuse_tie_plan, depth: 12 mm, both: true)
+  // why: U-clips hold the battery leads up off the floor, away from meltwater (safety review).
+  sketch lead_clip_plan on hollow.floor { clips = rect(8 mm, 6 mm, center: [-27 mm, -62 mm], corner: 1 mm) + rect(8 mm, 6 mm, center: [48 mm, -40 mm], corner: 1 mm) }
+  lead_clips = extrude(lead_clip_plan, 14 mm)
+  sketch lead_slot_plan on xy(34.5 mm) { slots = rect(3.5 mm, 8 mm, center: [-27 mm, -62 mm]) + rect(3.5 mm, 8 mm, center: [48 mm, -40 mm]) }
+  lead_slots = cut(lead_slot_plan, depth: 6 mm)
+  // why: slots for a velcro strap round the battery; stick-on velcro lets go in the cold (safety review).
+  sketch strap_plan on xy(18 mm) { slots = rect(2.5 mm, 22 mm, center: [22.5 mm, -75 mm]) + rect(2.5 mm, 22 mm, center: [-22.5 mm, -75 mm]) + rect(2.5 mm, 22 mm, center: [22.5 mm, -20 mm]) + rect(2.5 mm, 22 mm, center: [-22.5 mm, -20 mm]) }
+  strap_slots = cut(strap_plan, depth: 6 mm, both: true)
+  // why: small drain holes let meltwater run out of the floor (safety review).
+  sketch drain_plan on xy(18 mm) { drains = repeat(circle(d: 4 mm), at: [[0, -29 mm], [0, -63 mm], [-50 mm, -85 mm], [50 mm, -60 mm], [-50 mm, 85 mm], [50 mm, 85 mm]]) }
+  drains = cut(drain_plan, depth: 6 mm, both: true)
+
+  // rough: distance-sensor board (Gravity VL53, about 20 x 20 mm) screws flat to the inside of the face with 2 M3 screws into these pilots.
+  sketch tof_pilot_plan on xz(103 mm) { pilots = repeat(circle(d: 2.5 mm), at: [[6.5 mm, 64.5 mm], [21.5 mm, 64.5 mm]]) }
+  tof_pilots = cut(tof_pilot_plan, depth: 5.5 mm)
+  // why: two bosses beside the camera window take the screws of the camera clamp plate, so the camera is held without glue.
+  sketch cam_boss_plan on xz(97.5 mm) { bosses = repeat(circle(d: 6 mm), at: [[-24 mm, 57 mm], [-4 mm, 57 mm]]) }
+  cam_bosses = extrude(cam_boss_plan, 6 mm, down: true)
+  sketch cam_pilot_plan on xz(99.5 mm) { pilots = repeat(circle(d: 2.5 mm), at: [[-24 mm, 57 mm], [-4 mm, 57 mm]]) }
+  cam_pilots = cut(cam_pilot_plan, depth: 8 mm)
+  // rough: buzzer module (about 33 x 13 mm) screws onto this boss with 1 M3 screw; a rest pad carries its far end.
+  sketch buzzer_plan on hollow.floor { boss = circle(d: 6 mm, center: [-44.5 mm, 57 mm]) + rect(10 mm, 4 mm, center: [-44.5 mm, 82.5 mm]) }
+  buzzer_mount = extrude(buzzer_plan, 8 mm)
+  sketch buzzer_pilot_plan on xy(28.5 mm) { pilot = circle(d: 2.5 mm, center: [-44.5 mm, 57 mm]) }
+  buzzer_pilot = cut(buzzer_pilot_plan, depth: 7 mm)
+  // why: in summer the alarm lies on the floor beside the battery under the hatch lid; two cable ties pass under it through these bridges (safety review, nothing glued).
+  sketch alarm_lug_plan on hollow.floor { lugs = rect(6 mm, 12 mm, center: [-45 mm, -35 mm], corner: 1 mm) + rect(6 mm, 12 mm, center: [-31 mm, -35 mm], corner: 1 mm) }
+  alarm_lugs = extrude(alarm_lug_plan, 5 mm)
+  sketch alarm_tie_plan on xz(35 mm) { ties = rect(4 mm, 2.5 mm, center: [-45 mm, 23 mm]) + rect(4 mm, 2.5 mm, center: [-31 mm, 23 mm]) }
+  alarm_ties = cut(alarm_tie_plan, depth: 8 mm, both: true)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

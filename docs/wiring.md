@@ -1,75 +1,62 @@
-# Wiring
-
-Wires are soldered **directly** to the boards, with no pin headers and no Dupont plugs. That keeps the body flat. Power is distributed by two small "stars": one 3V3 bundle and one GND bundle, each made of several wires soldered together and covered with heat shrink.
-
-## Pin plan (FireBeetle 2 ESP32-S3)
-
-| FireBeetle pin | GPIO | Goes to |
-| --- | --- | --- |
-| SCK | 17 | TB6612 **PWM1** (left motor speed) |
-| MO | 15 | TB6612 **DIR1** (left motor direction) |
-| MI | 16 | TB6612 **PWM2** (right motor speed) |
-| D7 | 9 | TB6612 **DIR2** (right motor direction) |
-| D6 | 18 | Left encoder **A** |
-| D3 | 38 | Left encoder **B** |
-| D12 | 12 | Right encoder **A** |
-| D11 | 13 | Right encoder **B** |
-| A5 | 11 | VL53L0X **D** (SDA) |
-| A4 | 10 | VL53L0X **C** (SCL) |
-| D10 | 14 | TCRT5000 **DO** |
-| TX | 43 | NeoPixel chain **DIN** |
-| RX | 44 | Buzzer **I/O** |
-| 3V3 | – | 3V3 star |
-| GND | – | GND star |
-
-⚠️ **Do not use** SDA, SCL (camera I²C), D5, D9, D2, A0–A3, D14, D+ or D−. They are used by the camera, the boot pin or USB.
-
-## Power
+# Wiring (v2, Romeo ESP32-S3)
 
 ```
-Battery red  ──► switch (middle pin) ──► switch (outer pin) ──┬─► FireBeetle "+" pad (Li-ion, underside)
-                                                              └─► TB6612 VM
-Battery black ─────────────────────────────────────────────────┬─► FireBeetle "−" pad (Li-ion, underside)
-                                                              └─► TB6612 GND (motor side)
+ 2S LiPo ──XT60──► pigtail red ──[ 5 A fuse ]──► Romeo VIN (+)
+                   pigtail black ─────────────► Romeo GND (−)
+
+ Romeo M1 ── front left motor      Romeo M3 ── front right motor
+ Romeo M2 ── rear left motor       Romeo M4 ── rear right motor
+
+ LiPo balance plug ──► LiPo alarm (set to 3.5 V)
 ```
 
-- The FireBeetle charges the battery over USB-C, but only while the **switch is ON**.
-- **3V3 star**: FireBeetle 3V3 → TB6612 VCC, both encoder VCCs, VL53L0X +, TCRT5000 VCC, NeoPixels, buzzer.
-- **GND star**: FireBeetle GND → TB6612 GND (logic side), encoders, VL53L0X, TCRT5000, NeoPixels, buzzer.
+## 1. Board settings (before anything is connected)
 
-## Motors and encoders
+- **PMODE jumper → PH/EN.** The firmware uses one pin for direction and one for speed.
+- **JP1:** one battery feeds the board *and* the motors. Check on the DFRobot wiki page for DFR0994 which JP1 position joins VIN and VM, and set it that way.
+- **Power switch SW → off.**
 
-The 6-wire motor cable plugs into the motor's encoder board. Cut off the loose end and solder it in. On our motors the colours were:
+## 2. Battery lead with fuse
 
-| Wire | Encoder board | Goes to |
-| --- | --- | --- |
-| white | M1 | TB6612 M1+ (left) / M2+ (right) |
-| red | M2 | TB6612 M1− (left) / M2− (right) |
-| **black** | **VCC** | 3V3 star |
-| green | A | FireBeetle D6 (left) / D12 (right) |
-| yellow | B | FireBeetle D3 (left) / D11 (right) |
-| **blue** | **GND** | GND star |
+1. Cut the **red** wire of the XT60 pigtail about 5 cm behind the plug.
+2. Strip 10 mm on both ends and on both wires of the fuse holder.
+3. Join them with **two Wago 221 connectors**: pigtail red → fuse holder → pigtail red.
+4. Put the **5 A fuse** in the holder. The holder clips into its cradle in the body.
+5. Red → **VIN**, black → **GND** on the Romeo's power terminal. Tighten and pull gently on each wire.
 
-⚠️ **Here black is plus and blue is minus.** Before soldering, check your cable with the multimeter's continuity beep: touch the bare blue wire and the pad marked GND on the encoder board. Swapped motor wires or swapped A/B do no harm, because the firmware can flip them. Swapped VCC/GND can destroy the encoder.
+> ⚠️ Check the polarity twice before the first power-on. Red is plus.
 
-**First power-up:** solder one motor first, switch on, and touch its encoder board. If it gets warm, switch off at once and swap black and blue.
+## 3. Motors
 
-## NeoPixel chain
+Cut the small plug off each motor cable, strip 6–8 mm, twist the strands tight (tinning with a little solder is optional) and screw them into the motor terminals:
 
-```
-TX ─► headlight L ─► headlight R ─► eye R ─► eye L
-```
+| Terminal | Motor |
+|---|---|
+| M1 | front left |
+| M2 | rear left |
+| M3 | front right |
+| M4 | rear right |
 
-Every LED gets 3V3 and GND. DIN of the next LED connects to DOUT of the previous one. The wires up to the eyes in the lid are about 20 cm long, so the lid can be opened.
+The two wires of a motor can go either way round. If a motor turns backwards on the first test, change `INVERT[]` in the firmware (or swap its two wires).
 
-## Suggested wire lengths
+## 4. Optional sensors and buzzer
 
-| Connection | Qty | Length |
-| --- | --- | --- |
-| FireBeetle ↔ TB6612 signals | 4 | 7 cm |
-| FireBeetle → TCRT / first LED | 2 | 10 cm |
-| Headlight L → headlight R | 3 | 7 cm |
-| Headlights → eyes in the lid | 3 | 20 cm |
-| Eye R → eye L | 3 | 5 cm |
-| FireBeetle → buzzer in the lid | 1 | 20 cm |
-| Battery → switch in the lid | 2 | 20 cm |
+They plug into the Romeo's 3-pin headers (signal / 5 V / GND) and the I2C header with jumper wires. Write the pins you used into the top of `firmware/robot_v2/robot_v2.ino` (`BUZZER_PIN`, `EDGE_PIN`, `I2C_SDA`, `I2C_SCL`, `USE_DISTANCE_SENSOR`).
+
+## 5. Camera and antenna
+
+- Camera ribbon into the camera connector, contacts the right way round, latch closed.
+- Screw the 2.4 GHz antenna onto its connector. Without the antenna, Bluetooth range is very short.
+
+## 6. LiPo alarm
+
+Plug it onto the battery's balance plug with the **black wire on "−"**. Set the alarm to **3.5 V per cell**. When it beeps, stop driving and recharge. Unplug the alarm after driving, otherwise it slowly drains the battery.
+
+## Motor pins (for the firmware)
+
+| Motor | EN (speed) | PH (direction) |
+|---|---|---|
+| M1 | IO12 | IO13 |
+| M2 | IO14 | IO21 |
+| M3 | IO9 | IO10 |
+| M4 | IO47 | IO11 |

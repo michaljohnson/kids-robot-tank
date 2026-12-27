@@ -1,0 +1,13 @@
+partdown 3
+part "LiPo 2S 2200 mAh" {
+  bought
+  designation "LemonRC 2200 mAh 7.4 V 35C LiPo, softcase, XT60H, XH balance lead"
+  mass 146 g
+  color "#f1e34a"
+
+  // Pack size from the shop page: 108 x 35 x 15 mm, 146 g (soft case, so allow a little swelling).
+  sketch plan on xy { pack = rect(35 mm, 108 mm, corner: 2 mm) }
+  pack = extrude(plan, 15 mm)
+
+  frame mount = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

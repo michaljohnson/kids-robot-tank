@@ -1,92 +1,78 @@
-# Kids Robot Tank 🤖🚜
+# Kids Robot Tank 🤖❄️☀️
 
-**A small tracked robot you build together with your child (age 6+).** It drives over carpet and outside, can be steered with an Xbox controller, has a camera, a distance sensor and an edge sensor, and carries LEGO bricks on its back. A snow plow and a trailer come as extras.
+**A 3D-printed robot you build together with your child (age 6+).** It has tracks for winter and wheels for summer, a snow plow, a LEGO cargo bed on top and a trailer, and it is driven with an Xbox controller. Almost everything is screwed or plugged together: **no glue, and no soldering** if you buy the motors with cables.
 
-![Kids Robot Tank](media/render_front.png)
+![Kids Robot Tank v2: summer version with wheels (left) and winter version with tracks (right)](media/hero.png)
 
-The project was built by a parent and her 6-year-old son over the Christmas holidays. Everything you need is in this repository: the 3D-printable parts, the parametric CAD source, the wiring plan and the firmware.
+Built by a parent and her 6-year-old son over the Christmas holidays. Everything you need is in this repository: printable parts, parametric CAD source, wiring, firmware, a shopping list, and a little driving game to practise with.
 
-## What the robot can do
+## What it can do
 
-- **Drives on tracks**: two geared motors with encoders, 3D-printed tracks with filament pins.
-- **Xbox controller**: drive it like an RC car (Bluetooth).
-- **Camera**: live video on a phone through the robot's own Wi-Fi.
-- **Sensors**: a distance sensor at the front stops it before walls, and an edge sensor underneath stops it at table edges and stairs.
-- **Lights and sound**: two headlights and two glowing eyes (NeoPixels), plus a horn.
-- **LEGO cargo bed and trailer**, so real LEGO bricks fit on top.
-- **Snow plow**, attached with two screws and removable.
-- **micro-ROS mode** for older kids and grown-ups who want to go further with ROS 2.
+- **Two versions, one body**: ☀️ summer with four wheels, ❄️ winter with two tracks of printed links.
+- **Four motors**, steered like a tank with an **Xbox controller** over Bluetooth, with a turbo button.
+- **Snow plow**, **LEGO cargo bed** (real LEGO bricks fit) and a **trailer hitch**.
+- **Camera** on the board (OV2640/OV3660), plus optional **distance sensor** (stops before walls), **edge sensor** (stops at stairs) and a **horn**.
+- **Safe for kids by design**: fuse in the battery lead, motor voltage limited in software, motors stop when the controller drops out, battery behind a screwed hatch.
 
 ## What your child can do
 
-Soldering and the battery are jobs for the adult. A 6-year-old can do a lot of the rest:
-
 | Task | Who |
-| --- | --- |
-| Pick the colours, sort the printed parts | 👦 child |
-| Build the tracks: link + pin, link + pin… (56 links) | 👦 child, adult melts the pin ends |
-| Press in the lenses for the eyes and headlights | 👦 child |
-| Put motors, battery and sensors into the chassis | 👦 child with help |
-| Screw on the lid, cargo bed and snow plow | 👦 child |
-| Solder the wires | 🧑 adult |
-| Flash the firmware | 🧑 adult |
-| First test drive, then the LEGO load test | 👦 child 🎉 |
+|---|---|
+| Pick colours, sort the printed parts | 👦 |
+| Build the tracks: link + pin, link + pin … (2 × 44) | 👦, adult melts the pin ends |
+| Screw the motors, lid, LEGO bed and plow | 👦 with help |
+| Battery, fuse and wiring | 🧑 |
+| Flash the firmware | 🧑 |
+| Practise in the [driving game](software/driving-game/), then the first real drive | 👦 🎉 |
+
+## Getting started
+
+1. **Buy the parts**: [docs/shopping-list.md](docs/shopping-list.md) (about CHF 190 for electronics, motors and battery)
+2. **Print**: [docs/printing.md](docs/printing.md)
+3. **Wire**: [docs/wiring.md](docs/wiring.md)
+4. **Build**: [docs/build-guide.md](docs/build-guide.md)
+5. **Flash the firmware**: [firmware/README.md](firmware/README.md)
 
 ## Repository layout
 
 ```
-hardware/stl/     ready-to-print STL files (latest version only)
-hardware/cad/     parametric Python source (manifold3d) – change sizes and rebuild
-firmware/         Arduino firmware for the FireBeetle 2 ESP32-S3
-docs/             parts list, printing, wiring, build guide
-media/            renders and photos
+hardware/winter/   tracks version: print files (3MF/STL) + parametric source
+hardware/summer/   wheels version: print files + parametric source
+firmware/          Arduino firmware for the DFRobot Romeo ESP32-S3
+software/          driving game for the browser (practice before the real robot)
+docs/              shopping list, printing, wiring, build guide
+media/             renders
+v1-firebeetle/     the first, smaller tank (FireBeetle 2 ESP32-S3, 2 N20 motors)
 ```
 
-## Getting started
+## Inside
 
-1. **Buy the parts**: [docs/bom.md](docs/bom.md)
-2. **Print the parts**: [docs/printing.md](docs/printing.md), about 20 hours of printing in total
-3. **Wire and solder**: [docs/wiring.md](docs/wiring.md), about half a day for a first-time solderer
-4. **Assemble**: [docs/build-guide.md](docs/build-guide.md)
-5. **Flash the firmware**: [firmware/README.md](firmware/README.md)
-
-## Inside the robot
-
-| Chassis floor | Electronics deck | Lid (underside) |
-| --- | --- | --- |
-| ![](media/layer1_chassis.png) | ![](media/layer2_deck.png) | ![](media/layer3_lid.png) |
+| Winter (tracks) | Summer (wheels) |
+|---|---|
+| ![](media/robot-v2-winter.png) | ![](media/robot-v2-summer.png) |
 
 ## Status
 
 | Part | Status |
-| --- | --- |
-| 3D parts (chassis, lid, deck, tracks, wheels, cargo bed, trailer, plow) | ✅ printed and fit-tested |
-| Camera test firmware | ✅ |
-| Wiring plan | ✅ |
-| Main firmware (Xbox driving, sensors, lights, sound) | 🚧 in progress |
-| micro-ROS mode | 🚧 in progress |
-
-## Changing the design
-
-All parts are generated from Python, so nothing has to be edited in a CAD program:
-
-```bash
-pip install manifold3d trimesh numpy
-cd hardware/cad
-python build_release.py      # writes every STL into hardware/stl
-```
-
-Sizes such as the LEGO stud diameter (`STUD_R` in `tank_base.py`) or the lens fit are plain constants at the top of the files.
+|---|---|
+| 3D design, summer and winter | ✅ designed; 🔧 to be checked against the real parts before printing |
+| Shopping list, wiring, build guide | ✅ |
+| Firmware v2 (Romeo, 4 motors, Xbox) | 🚧 written, not yet tested on hardware |
+| Camera streaming on v2 | 🚧 planned |
+| Driving game | ✅ |
+| v1 (FireBeetle tank) | ✅ printed and driven |
 
 ## Safety
 
-- The LiPo battery must have a protection circuit (PCM). Charge it only under supervision, and never leave it charging overnight.
-- Soldering irons and hot glue are hot. Those steps are for adults.
+- **LiPo batteries** are for adults: charge only with a balance charger, in a LiPo bag, never unattended and never overnight. Warm a cold battery to room temperature before charging. Unplug the battery after every drive.
+- The **LiPo alarm** on the balance plug (set to 3.5 V per cell) warns before the battery is empty.
+- The **5 A fuse** in the battery lead must stay in.
 - Screws and filament pins are small parts. Keep them away from younger siblings.
+- This is a hobby project. Have someone with electronics experience check your build before the first power-on.
 
 ## License
 
-- Firmware and CAD scripts: [MIT](LICENSE)
-- 3D models, documentation and images: [CC BY-SA 4.0](hardware/LICENSE)
+- Firmware and software: [MIT](LICENSE)
+- 3D models, documentation and images: [CC BY-SA 4.0](v1-firebeetle/hardware/LICENSE)
 
 If you build one with your kid, please share a photo. We would love to see it! 💚

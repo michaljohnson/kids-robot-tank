@@ -1,0 +1,22 @@
+partdown 3
+part "Track (44 links)" {
+  material "PETG"
+  color "#2a2c30"
+  made by print
+  or made by print, material "TPU"
+
+  // why: drawn as one band, but it is 44 of the person's existing 10 mm links, pinned with 1.75 mm filament (22 old ones + 22 more).
+  param span = 130 mm in 100..160 mm "Axle distance"
+  param teeth: count = 18 in 14..22 "Sprocket teeth"
+  let r_pitch = 10 mm / (2 * sin(180 deg / teeth))
+  let half = span / 2
+
+  sketch band_plan on yz {
+    band = slot(from: [-half, 0], to: [half, 0], width: 2 * (r_pitch + 2.2 mm)) - slot(from: [-half, 0], to: [half, 0], width: 2 * (r_pitch - 2.2 mm))
+    straight_ribs = repeat(rect(1.8 mm, 1.4 mm, center: [0, r_pitch + 2.8 mm]) + rect(1.8 mm, 1.4 mm, center: [0, -r_pitch - 2.8 mm]), at: row(from: [-half + 5 mm, 0], to: [half - 5 mm, 0], count: 13))
+    end_ribs = (move(spin(rect(1.4 mm, 1.8 mm, center: [r_pitch + 2.8 mm, 0]), count: teeth), by: [half, 0]) & rect(40 mm, 80 mm, center: [half + 20 mm, 0])) + (move(spin(rect(1.4 mm, 1.8 mm, center: [r_pitch + 2.8 mm, 0]), count: teeth), by: [-half, 0]) & rect(40 mm, 80 mm, center: [-half - 20 mm, 0]))
+  }
+  band = extrude(band_plan, 12 mm)
+
+  frame mount = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

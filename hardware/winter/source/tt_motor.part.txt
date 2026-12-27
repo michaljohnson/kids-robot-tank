@@ -1,0 +1,17 @@
+partdown 3
+part "TT gear motor" {
+  bought
+  designation "TT gear motor 1:48 with wheel (Bastelgarage 420327)"
+  mass 30 g
+  color "#f2c230"
+
+  // rough: simplified TT motor; shaft at the origin, pointing +x.
+  sketch box_plan on yz(-18 mm) { box = rect(48 mm, 22.5 mm, center: [13 mm, 0], corner: 2 mm) }
+  gearbox = extrude(box_plan, 18 mm)
+  sketch can_plan on xz(-59 mm) { can = rect(15 mm, 20 mm, center: [-9 mm, 0], corner: 6 mm) }
+  can = extrude(can_plan, 22 mm)
+  color can "#c9ccd1"
+  // why: the output shaft turns with the sprocket, so it is drawn as its own part (tt_shaft).
+
+  frame mount = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
