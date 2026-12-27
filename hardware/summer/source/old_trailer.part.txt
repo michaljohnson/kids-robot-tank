@@ -1,0 +1,17 @@
+partdown 3
+part "Old trailer (already printed)" {
+  bought
+  designation "Owner's trailer from robot v1, already printed"
+  material "PLA"
+  color "#f07a1a"
+
+  // why: the owner's existing trailer, shown as it is; it is already printed, so it is not part of the print plates (user's choice).
+  // The file's ring centre (76, 23) at the drawbar's underside becomes this part's origin; the drawbar points to -Y, toward the robot.
+  body = import("old_trailer.stl", origin: place(origin: [76 mm, 23 mm, 0], z: [0, 0, 1], x: [0, 1, 0]))
+
+  // The ring lies on the hitch tongue, held by an M3 screw.
+  frame ring = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // M3 axle through the side bosses, 62 mm behind the ring and 3.4 mm above the drawbar's underside.
+  frame axle_r = place(origin: [23.5 mm, 62 mm, 3.4 mm], z: [1, 0, 0], x: [0, 1, 0])
+  frame axle_l = place(origin: [-23.5 mm, 62 mm, 3.4 mm], z: [-1, 0, 0], x: [0, 1, 0])
+}
