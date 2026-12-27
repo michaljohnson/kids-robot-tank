@@ -1,0 +1,20 @@
+Kids Robot Tank – hardware, documentation and images
+
+Copyright (c) 2026 Michal Johnson
+
+The 3D models and CAD source (hardware/, v1-firebeetle/hardware/), the
+documentation (docs/, v1-firebeetle/docs/, README files) and the images
+(media/, v1-firebeetle/media/) in this repository are licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License
+(CC BY-SA 4.0).
+
+You may share and adapt them, also commercially, as long as you
+  - give appropriate credit (name "Kids Robot Tank" and Michal Johnson,
+    link to this repository) and indicate if changes were made, and
+  - distribute your contributions under the same license.
+
+Full license text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Summary:           https://creativecommons.org/licenses/by-sa/4.0/
+
+Firmware and software (firmware/, software/, v1-firebeetle/firmware/ and
+the CAD build scripts) are licensed under the MIT License, see LICENSE.

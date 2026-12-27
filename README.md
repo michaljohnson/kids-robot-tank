@@ -73,6 +73,10 @@ v1-firebeetle/     the first, smaller tank (FireBeetle 2 ESP32-S3, 2 N20 motors)
 ## License
 
 - Firmware and software: [MIT](LICENSE)
-- 3D models, documentation and images: [CC BY-SA 4.0](v1-firebeetle/hardware/LICENSE)
+- 3D models, documentation and images: [CC BY-SA 4.0](LICENSE-HARDWARE)
+
+## Contributing
+
+Contributions are very welcome, from photos of your build to new accessories. See [CONTRIBUTING.md](CONTRIBUTING.md). Please open pull requests against the **`dev`** branch.
 
 If you build one with your kid, please share a photo. We would love to see it! 💚
