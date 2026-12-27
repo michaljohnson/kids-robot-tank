@@ -1,0 +1,12 @@
+partdown 3
+part "Old trailer wheel (already printed)" {
+  bought
+  designation "Owner's trailer wheel from robot v1, already printed"
+  material "PLA"
+  color "#2b2d31"
+
+  // why: one of the two wheels of the owner's existing trailer (r 18 mm plus tread), already printed.
+  body = import("old_trailer_wheel.stl")
+
+  frame hub = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

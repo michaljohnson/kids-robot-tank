@@ -5,6 +5,9 @@ assembly "Robot v2 Winter" {
   use bed = part("bed.part")
   use plow = part("plow.part")
   use hitch = part("hitch.part")
+  use trailer = part("old_trailer.part")
+  use trailer_wheel_r = part("old_trailer_wheel.part")
+  use trailer_wheel_l = part("old_trailer_wheel.part")
   use board = part("electronics.part")
   use battery = part("battery.part")
   use sensors = part("sensors.part")
@@ -68,6 +71,11 @@ assembly "Robot v2 Winter" {
   frame track_seat_l = place(origin: [-97.5 mm, 0, 33.5 mm], z: [0, 0, 1], x: [1, 0, 0])
   joint track_r_on = fixed(track_seat_r, track_r.mount, same_way: true)
   joint track_l_on = fixed(track_seat_l, track_l.mount, same_way: true)
+
+  // The owner's old trailer swings on the hitch screw; its wheels turn on the M3 axle.
+  joint tow = revolute(hitch.ring_seat, trailer.ring, same_way: true, limit: -45..45 deg, at: 0 deg)
+  joint trailer_wheel_r_on = revolute(trailer.axle_r, trailer_wheel_r.hub)
+  joint trailer_wheel_l_on = revolute(trailer.axle_l, trailer_wheel_l.hub)
 
   check no_collisions(sweep: [])
 }

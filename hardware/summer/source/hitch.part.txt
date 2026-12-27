@@ -33,4 +33,6 @@ part "Trailer hitch" {
   screws = hole(plate.start, at: [[-10 mm, 30 mm], [10 mm, 30 mm]], d: 3.4 mm)
 
   frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  // Where the trailer ring sits: on the tongue top, over the screw hole.
+  frame ring_seat = place(origin: [0, ring_y, top_z], z: [0, 0, 1], x: [1, 0, 0])
 }
