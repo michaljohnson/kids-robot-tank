@@ -18,6 +18,14 @@ part "Lid with fenders" {
   corner_screws = hole(lid.end, at: mirrored([[72 mm, 92 mm]], across: both), d: 3.4 mm, countersink_d: 6.5 mm)
   // Four M3 screws from below hold the LEGO bed.
   bed_screws = hole(lid.start, at: [[-58 mm, 22 mm], [58 mm, 22 mm], [-58 mm, -80 mm], [58 mm, -80 mm]], d: 3.4 mm, countersink_d: 6.5 mm)
+  // why: the same tool-free power hatch as the summer robot, over the battery, so it can be reached without unscrewing the lid (user's choice).
+  sketch hatch_pocket_plan on lid.end { pocket = rect(81 mm, 45 mm, center: [10 mm, -70 mm], corner: 4 mm) }
+  hatch_pocket = cut(hatch_pocket_plan, depth: 1.5 mm)
+  sketch hatch_hole_plan on lid.end { opening = rect(74 mm, 38 mm, center: [10 mm, -70 mm], corner: 3 mm) }
+  hatch_opening = cut(hatch_hole_plan, depth: 4 mm)
+  // A finger notch to lift the hatch out.
+  sketch notch_plan on lid.end { notch = circle(d: 14 mm, center: [0, -94 mm]) }
+  hatch_notch = cut(notch_plan, depth: 1.5 mm)
   // A slot for the wires to the front sensors, under the bed.
   sketch cable_plan on lid.end { slot_hole = slot(from: [-12 mm, 20 mm], to: [12 mm, 20 mm], width: 8 mm) }
   cable_slot = cut(cable_plan, depth: 5 mm)

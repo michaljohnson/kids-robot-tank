@@ -10,7 +10,7 @@ The print files are ready-made plates for Bambu Studio, OrcaSlicer or PrusaSlice
 |---|---|---|
 | `robot-v2-winter-plate-1-pla.3mf` | lid with fenders | black |
 | `robot-v2-winter-plate-2-pla.3mf` | robot body | black |
-| `robot-v2-winter-plate-3-pla.3mf` | LEGO cargo bed, trailer hitch, camera clamp | green, orange, grey |
+| `robot-v2-winter-plate-3-pla.3mf` | LEGO cargo bed, trailer hitch, power hatch, camera clamp | green, orange, orange, grey |
 | `robot-v2-winter-plate-4-pla.3mf` | snow plow | blue |
 | `sprocket-print-4x.stl` | track sprocket, **print 4** | grey |
 | `track-links-28x.stl` | 28 track links, **print 4 plates** (= 112, you need 88) | black |

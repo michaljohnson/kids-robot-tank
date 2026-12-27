@@ -8,6 +8,7 @@ assembly "Robot v2 Winter" {
   use board = part("electronics.part")
   use battery = part("battery.part")
   use sensors = part("sensors.part")
+  use hatch = part("hatch.part")
   use cam_clamp = part("camera_clamp.part")
   use motor_fr = part("tt_motor.part")
   use motor_rr = part("tt_motor.part")
@@ -28,6 +29,7 @@ assembly "Robot v2 Winter" {
   joint bed_on = fixed(body.origin, bed.origin, same_way: true)
   joint plow_on = fixed(body.origin, plow.origin, same_way: true)
   joint hitch_on = fixed(body.origin, hitch.origin, same_way: true)
+  joint hatch_in = fixed(body.origin, hatch.origin, same_way: true)
   joint sensors_in = fixed(body.origin, sensors.origin, same_way: true)
   joint cam_clamp_on = fixed(body.origin, cam_clamp.origin, same_way: true)
 
